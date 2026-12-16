@@ -1,0 +1,839 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TaskFlow | Dashboard</title>
+
+<style>
+:root {
+    --primary: #4f46e5;
+    --primary-light: #eef2ff;
+    --background: #f8fafc;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #e2e8f0;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: var(--background);
+    color: var(--text);
+}
+
+.app {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* SIDEBAR */
+
+.sidebar {
+    width: 245px;
+    background: #ffffff;
+    border-right: 1px solid var(--border);
+    padding: 28px 18px;
+    position: fixed;
+    top: 0;
+    bottom: 0;
+}
+
+.logo {
+    font-size: 25px;
+    font-weight: 800;
+    color: var(--primary);
+    margin: 0 10px 45px;
+}
+
+.logo span {
+    color: #1e293b;
+}
+
+.nav-title {
+    font-size: 11px;
+    color: #94a3b8;
+    font-weight: bold;
+    margin: 25px 12px 12px;
+    letter-spacing: 1px;
+}
+
+.nav-link {
+    display: block;
+    padding: 13px 15px;
+    margin: 5px 0;
+    border-radius: 9px;
+    color: var(--muted);
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.nav-link.active,
+.nav-link:hover {
+    background: var(--primary-light);
+    color: var(--primary);
+}
+
+.sidebar-bottom {
+    position: absolute;
+    bottom: 25px;
+    left: 18px;
+    right: 18px;
+}
+
+/* MAIN CONTENT */
+
+.main {
+    margin-left: 245px;
+    width: calc(100% - 245px);
+    padding: 32px 38px;
+}
+
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 35px;
+}
+
+.welcome h1 {
+    font-size: 27px;
+    margin-bottom: 7px;
+}
+
+.welcome p {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.profile {
+    background: white;
+    border: 1px solid var(--border);
+    padding: 10px 16px;
+    border-radius: 12px;
+    font-weight: 600;
+}
+
+/* SUMMARY CARDS */
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+    margin-bottom: 30px;
+}
+
+.stat-card {
+    background: white;
+    padding: 22px;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+}
+
+.stat-icon {
+    font-size: 24px;
+    margin-bottom: 15px;
+}
+
+.stat-card h2 {
+    font-size: 29px;
+    margin-bottom: 5px;
+}
+
+.stat-card p {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+/* CONTENT PANEL */
+
+.panel {
+    background: white;
+    padding: 25px;
+    border-radius: 15px;
+    border: 1px solid var(--border);
+    margin-bottom: 25px;
+}
+
+.panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 22px;
+}
+
+.panel-header h2 {
+    font-size: 19px;
+}
+
+/* BUTTONS */
+
+button {
+    cursor: pointer;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.primary-btn {
+    background: var(--primary);
+    color: white;
+    padding: 12px 18px;
+}
+
+.primary-btn:hover {
+    background: #4338ca;
+}
+
+.secondary-btn {
+    background: #f1f5f9;
+    color: var(--text);
+    padding: 10px 15px;
+}
+
+/* FORM */
+
+.task-form {
+    display: none;
+    background: #f8fafc;
+    padding: 20px;
+    border-radius: 12px;
+    margin-bottom: 25px;
+    border: 1px solid var(--border);
+}
+
+.task-form.show {
+    display: block;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+}
+
+.form-group {
+    margin-bottom: 15px;
+}
+
+.form-group.full {
+    grid-column: 1 / -1;
+}
+
+label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 7px;
+}
+
+input, textarea, select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 14px;
+    background: white;
+    font-family: inherit;
+}
+
+textarea {
+    resize: vertical;
+    min-height: 75px;
+}
+
+/* SEARCH */
+
+.search-box {
+    width: 260px;
+}
+
+/* TASK LIST */
+
+.task-list {
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+}
+
+.task-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding: 17px;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    transition: 0.2s;
+}
+
+.task-item:hover {
+    border-color: #a5b4fc;
+    background: #fcfcff;
+}
+
+.task-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.task-info h3 {
+    font-size: 15px;
+    margin-bottom: 7px;
+    overflow-wrap: anywhere;
+}
+
+.task-info p {
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 8px;
+    overflow-wrap: anywhere;
+}
+
+.task-meta {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.tag {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 5px 9px;
+    border-radius: 20px;
+}
+
+.high {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+.medium {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.low {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.pending {
+    background: #e0e7ff;
+    color: #3730a3;
+}
+
+.completed {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.overdue {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+.task-actions {
+    display: flex;
+    gap: 7px;
+    flex-wrap: wrap;
+}
+
+.complete-btn {
+    background: #dcfce7;
+    color: #166534;
+    padding: 9px 11px;
+}
+
+.delete-btn {
+    background: #fee2e2;
+    color: #b91c1c;
+    padding: 9px 11px;
+}
+
+.empty {
+    text-align: center;
+    color: var(--muted);
+    padding: 35px 10px;
+}
+
+#message {
+    margin-bottom: 15px;
+    font-size: 14px;
+    color: var(--primary);
+}
+
+/* RESPONSIVE */
+
+@media(max-width: 1000px) {
+    .stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media(max-width: 700px) {
+    .sidebar {
+        width: 65px;
+        padding: 20px 7px;
+    }
+
+    .logo {
+        font-size: 18px;
+        margin: 5px 0 35px;
+        text-align: center;
+    }
+
+    .logo span,
+    .nav-title,
+    .nav-link span,
+    .sidebar-bottom {
+        display: none;
+    }
+
+    .nav-link {
+        text-align: center;
+        padding: 13px 5px;
+    }
+
+    .main {
+        margin-left: 65px;
+        width: calc(100% - 65px);
+        padding: 22px 14px;
+    }
+
+    .topbar {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .stats {
+        gap: 10px;
+    }
+
+    .stat-card {
+        padding: 15px;
+    }
+
+    .panel {
+        padding: 15px;
+    }
+
+    .panel-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .search-box {
+        width: 100%;
+    }
+
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .form-group.full {
+        grid-column: auto;
+    }
+
+    .task-item {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+    <aside class="sidebar">
+        <div class="logo">Task<span>Flow.</span></div>
+
+        <div class="nav-title">MENU</div>
+
+        <a class="nav-link active" href="dashboard.html">
+            📊 <span>Dashboard</span>
+        </a>
+
+        <a class="nav-link" href="#tasks">
+            📋 <span>My Tasks</span>
+        </a>
+
+        <div class="nav-title">ACCOUNT</div>
+
+        <a class="nav-link" href="login.html">
+            🚪 <span>Login</span>
+        </a>
+
+        <div class="sidebar-bottom">
+            <p style="color:#94a3b8;font-size:12px;">
+                TaskFlow © 2026
+            </p>
+        </div>
+    </aside>
+
+    <main class="main">
+
+        <header class="topbar">
+            <div class="welcome">
+                <h1>Good day! 👋</h1>
+                <p>Here's what's happening with your tasks today.</p>
+            </div>
+
+            <div class="profile">👤 My Workspace</div>
+        </header>
+
+        <section class="stats">
+
+            <div class="stat-card">
+                <div class="stat-icon">📋</div>
+                <h2 id="totalTasks">0</h2>
+                <p>Total Tasks</p>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">⏳</div>
+                <h2 id="pendingTasks">0</h2>
+                <p>Pending Tasks</p>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">✅</div>
+                <h2 id="completedTasks">0</h2>
+                <p>Completed Tasks</p>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">⚠️</div>
+                <h2 id="overdueTasks">0</h2>
+                <p>Overdue Tasks</p>
+            </div>
+
+        </section>
+
+        <section class="panel">
+
+            <div class="panel-header">
+                <h2>Create a New Task</h2>
+
+                <button class="primary-btn" id="toggleForm">
+                    + Add New Task
+                </button>
+            </div>
+
+            <form class="task-form" id="taskForm">
+
+                <div class="form-grid">
+
+                    <div class="form-group full">
+                        <label>Task Title</label>
+                        <input type="text" id="title"
+                               placeholder="Enter task title" required>
+                    </div>
+
+                    <div class="form-group full">
+                        <label>Description</label>
+                        <textarea id="description"
+                                  placeholder="Describe your task"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Due Date</label>
+                        <input type="date" id="dueDate">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Priority</label>
+                        <select id="priority">
+                            <option value="Low">Low</option>
+                            <option value="Medium" selected>Medium</option>
+                            <option value="High">High</option>
+                        </select>
+                    </div>
+
+                </div>
+
+                <button class="primary-btn" type="submit">
+                    Save Task
+                </button>
+
+                <button class="secondary-btn" type="button"
+                        id="cancelForm">
+                    Cancel
+                </button>
+
+            </form>
+
+            <p id="message"></p>
+
+        </section>
+
+        <section class="panel" id="tasks">
+
+            <div class="panel-header">
+                <h2>My Tasks</h2>
+
+                <input type="search" class="search-box"
+                       id="searchInput"
+                       placeholder="🔍 Search tasks...">
+            </div>
+
+            <div class="task-list" id="taskList">
+                <div class="empty">Loading tasks...</div>
+            </div>
+
+        </section>
+
+    </main>
+</div>
+
+<script>
+const API = "/api/tasks";
+
+let allTasks = [];
+
+const taskForm = document.getElementById("taskForm");
+const taskList = document.getElementById("taskList");
+const message = document.getElementById("message");
+
+document.getElementById("toggleForm").addEventListener("click", () => {
+    taskForm.classList.toggle("show");
+});
+
+document.getElementById("cancelForm").addEventListener("click", () => {
+    taskForm.reset();
+    taskForm.classList.remove("show");
+    message.textContent = "";
+});
+
+taskForm.addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    const task = {
+        title: document.getElementById("title").value.trim(),
+        description: document.getElementById("description").value.trim(),
+        dueDate: document.getElementById("dueDate").value || null,
+        priority: document.getElementById("priority").value,
+        status: "Pending"
+    };
+
+    try {
+        const response = await fetch(API, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(task)
+        });
+
+        if (!response.ok) {
+            throw new Error("Could not save task.");
+        }
+
+        taskForm.reset();
+        taskForm.classList.remove("show");
+        message.textContent = "Task added successfully!";
+
+        await loadTasks();
+
+    } catch (error) {
+        message.textContent = error.message;
+    }
+});
+
+async function loadTasks() {
+    try {
+        const response = await fetch(API);
+
+        if (!response.ok) {
+            throw new Error("Unable to load tasks.");
+        }
+
+        allTasks = await response.json();
+
+        updateStats();
+        displayTasks(allTasks);
+
+    } catch (error) {
+        taskList.innerHTML =
+            '<div class="empty">Unable to load tasks. Please check the server.</div>';
+        message.textContent = error.message;
+    }
+}
+
+function updateStats() {
+    const total = allTasks.length;
+
+    const completed = allTasks.filter(task =>
+        String(task.status || "").toLowerCase() === "completed"
+    ).length;
+
+    const pending = total - completed;
+
+    const today = new Date().toISOString().slice(0, 10);
+
+    const overdue = allTasks.filter(task =>
+        String(task.status || "").toLowerCase() !== "completed" &&
+        task.dueDate &&
+        task.dueDate < today
+    ).length;
+
+    document.getElementById("totalTasks").textContent = total;
+    document.getElementById("pendingTasks").textContent = pending;
+    document.getElementById("completedTasks").textContent = completed;
+    document.getElementById("overdueTasks").textContent = overdue;
+}
+
+function displayTasks(tasks) {
+    taskList.innerHTML = "";
+
+    if (tasks.length === 0) {
+        taskList.innerHTML =
+            '<div class="empty">✨ No tasks found. Add your first task!</div>';
+        return;
+    }
+
+    tasks.forEach(task => {
+        const item = document.createElement("div");
+        item.className = "task-item";
+
+        const isCompleted =
+            String(task.status || "").toLowerCase() === "completed";
+
+        const isOverdue = !isCompleted &&
+            task.dueDate &&
+            task.dueDate < new Date().toISOString().slice(0, 10);
+
+        const priority = String(task.priority || "Medium").toLowerCase();
+        const priorityClass = ["high", "medium", "low"].includes(priority)
+            ? priority : "medium";
+
+        const statusClass = isCompleted ? "completed" : "pending";
+        const statusText = isCompleted ? "Completed" : "Pending";
+
+        const info = document.createElement("div");
+        info.className = "task-info";
+
+        const heading = document.createElement("h3");
+        heading.textContent = (isCompleted ? "✓ " : "") + task.title;
+
+        const description = document.createElement("p");
+        description.textContent = task.description || "No description";
+
+        const meta = document.createElement("div");
+        meta.className = "task-meta";
+
+        const priorityTag = document.createElement("span");
+        priorityTag.className = "tag " + priorityClass;
+        priorityTag.textContent =
+            priority.charAt(0).toUpperCase() + priority.slice(1) + " Priority";
+
+        const statusTag = document.createElement("span");
+        statusTag.className = "tag " +
+            (isOverdue ? "overdue" : statusClass);
+        statusTag.textContent = isOverdue ? "Overdue" : statusText;
+
+        meta.append(priorityTag, statusTag);
+
+        if (task.dueDate) {
+            const dateTag = document.createElement("span");
+            dateTag.className = "tag pending";
+            dateTag.textContent = "Due: " + task.dueDate;
+            meta.appendChild(dateTag);
+        }
+
+        info.append(heading, description, meta);
+
+        const actions = document.createElement("div");
+        actions.className = "task-actions";
+
+        if (!isCompleted) {
+            const completeBtn = document.createElement("button");
+            completeBtn.className = "complete-btn";
+            completeBtn.textContent = "✓ Complete";
+            completeBtn.addEventListener("click", () =>
+                completeTask(task.id)
+            );
+            actions.appendChild(completeBtn);
+        }
+
+        const deleteBtn = document.createElement("button");
+        deleteBtn.className = "delete-btn";
+        deleteBtn.textContent = "Delete";
+        deleteBtn.addEventListener("click", () =>
+            deleteTask(task.id)
+        );
+
+        actions.appendChild(deleteBtn);
+
+        item.append(info, actions);
+        taskList.appendChild(item);
+    });
+}
+
+async function completeTask(id) {
+    try {
+        const response = await fetch(`${API}/${id}/complete`, {
+            method: "PUT"
+        });
+
+        if (!response.ok) {
+            throw new Error("Could not complete task.");
+        }
+
+        message.textContent = "Task completed!";
+        await loadTasks();
+
+    } catch (error) {
+        message.textContent = error.message;
+    }
+}
+
+async function deleteTask(id) {
+    if (!confirm("Are you sure you want to delete this task?")) {
+        return;
+    }
+
+    try {
+        const response = await fetch(`${API}/${id}`, {
+            method: "DELETE"
+        });
+
+        if (!response.ok) {
+            throw new Error("Could not delete task.");
+        }
+
+        message.textContent = "Task deleted!";
+        await loadTasks();
+
+    } catch (error) {
+        message.textContent = error.message;
+    }
+}
+
+document.getElementById("searchInput").addEventListener("input", function() {
+    const search = this.value.toLowerCase();
+
+    const filtered = allTasks.filter(task =>
+        (task.title || "").toLowerCase().includes(search) ||
+        (task.description || "").toLowerCase().includes(search)
+    );
+
+    displayTasks(filtered);
+});
+
+loadTasks();
+</script>
+
+</body>
+</html>
